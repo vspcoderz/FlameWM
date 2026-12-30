@@ -56,7 +56,7 @@ impl State {
         // Explicit desktop switches leave a held window on its source desktop until release.
         if let Some(direction) = workspace_direction(action) {
             if let Some(target) = self.model.workspace_step(direction, self.workspace_wrap)
-                && self.model.switch_workspace(target)
+                && self.switch_workspace(target)
             {
                 self.refocus_holding_grab();
             }
@@ -66,7 +66,7 @@ impl State {
         // activation/move and directional focus/move. An out-of-range index or a missing
         // neighbour is a no-op, exactly as in the X11 engine.
         if let Some(index) = workspace_activate_index(action) {
-            if self.model.switch_workspace(index) {
+            if self.switch_workspace(index) {
                 self.refocus_holding_grab();
             }
             return;
@@ -78,7 +78,14 @@ impl State {
             {
                 self.model.move_to_workspace(id, index);
                 self.apply_geometry(id);
-                self.refocus();
+                // Hyprland's `movetoworkspace` follows the window: the view switches to that
+                // desktop and the moved window keeps the keyboard. Moving without following left
+                // the user on the old desktop, where the shortcut looked like it did nothing.
+                if self.switch_workspace(index) {
+                    self.set_focus(Some(id));
+                } else {
+                    self.refocus();
+                }
             }
             return;
         }

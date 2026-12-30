@@ -6,6 +6,21 @@ pub(super) fn project_slots(
     document: &mut impl UiDocumentAccess,
     state: &mut DesktopState,
 ) -> Result<(), String> {
+    // `showDesktopIcons` off: every slot is emptied once, and the pass then does nothing at all
+    // until the switch returns. Clearing the slots is what removes the entries' click targets and
+    // their rubber-band cells too, so a hidden desktop is really empty, not just unpainted.
+    if !setting_bool(&state.settings, "showDesktopIcons", true) {
+        if state.slot_inputs.iter().any(Option::is_some) {
+            for index in 0..SLOT_COUNT {
+                state.icon_slots[index] = None;
+                state.slot_inputs[index] = None;
+                projection::clear_item(document, index)?;
+            }
+        }
+        project_overflow_note(document, 0)?;
+        state.slots_primed = true;
+        return Ok(());
+    }
     // One iterator over the model instead of a collected copy: the per-sync `Vec` of item
     // references was the only allocation left in an otherwise unchanged slot pass.
     let mut items = state.model.items();

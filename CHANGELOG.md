@@ -1,9 +1,14 @@
 ## Unreleased
 
 - Added: the outputs dim to 30% of their brightness after `idleDimMinutes` (default 5, 0 is off) without input, on Wayland and X11. Input restores them. The dimmed level is never saved, and a brightness change ends the dim.
+- Added: `showDesktopIcons` (default on) shows or hides the desktop icons, from the Desktop page.
+- Added: `workspaceEdgeDragSwitch` (default on) allows the workspace switch when a window is dragged against a screen edge, from the Workspaces group of the Taskbar page.
+- Added: holding the Super key and turning the wheel switches workspace.
 - Changed: the X11 and Wayland session entrypoints share one chain helper (`scripts/flamewm-session-chain.sh`, installed beside `flamewm-session-concurrency.sh`). Owned-process cleanup uses one TERM grace for both backends: `FLAMEWM_SESSION_CLEANUP_GRACE_S`, default 2 s (Wayland previously defaulted to 1 s, X11 was fixed at 2 s; values are clamped to 0-10 s). A missing chain helper is reported once and login still starts without owned-process cleanup or the crash-loop guard.
+- Changed: `Super+Shift+1` to `Super+Shift+9` move the focused window to that workspace and follow it there.
 
 - Fixed: on the Wayland session, a browser, player or XWayland app that holds a session-bus screen-saver inhibition (`org.freedesktop.ScreenSaver`, `org.freedesktop.PowerManagement`) no longer gets locked or blanked mid-video. The inhibit service moved to the shared `flamewm-inhibit` crate, used by both sessions.
+- Fixed: a window could look focused but not accept typing after a workspace switch. The keyboard stayed on a shell menu that was already closed but still mapped, so the first keystrokes went to it. A menu now takes the keyboard once instead of reclaiming it on every X focus change, and a workspace switch closes the shell menus.
 
 ## 0.2.85
 

@@ -340,8 +340,10 @@ pub(crate) fn integer_choice_action(
 }
 
 /// Keys that `settings.toggle.<key>` may flip, in no particular order.
-pub(crate) const TOGGLE_KEYS: [&str; 94] = [
+pub(crate) const TOGGLE_KEYS: [&str; 96] = [
     "adaptivePriorityEnabled",
+    "showDesktopIcons",
+    "workspaceEdgeDragSwitch",
     "launchFeedback",
     "gameModeQuotasEnabled",
     "taskbar.enabled",

@@ -60,7 +60,7 @@ impl State {
             return;
         };
         if let Some(target) = self.model.workspace_step(step, self.workspace_wrap)
-            && self.model.switch_workspace(target)
+            && self.switch_workspace(target)
         {
             // Same as the keyboard workspace shortcut: a held window stays on its source desktop until release.
             self.refocus_holding_grab();

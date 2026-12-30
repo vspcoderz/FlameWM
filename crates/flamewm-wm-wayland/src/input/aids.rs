@@ -15,6 +15,8 @@ pub(crate) struct Aids {
     pub shake_to_locate: bool,
     /// `workspaceWrap`: directional workspace shortcuts wrap at the grid edges (default on).
     pub workspace_wrap: bool,
+    /// `workspaceEdgeDragSwitch`: dragging a window onto an outer screen edge switches desktop.
+    pub workspace_edge_drag_switch: bool,
     /// `hotCorner.*` in top-left, top-right, bottom-left, bottom-right order.
     pub hot_corners: [HotCornerAction; 4],
     /// Pointer device and click behaviour, applied to every libinput pointer and the click logic.
@@ -44,6 +46,7 @@ impl Aids {
             sticky_keys: setting_bool(snapshot, "stickyKeys", false),
             shake_to_locate: setting_bool(snapshot, "shakeToLocate", false),
             workspace_wrap: setting_bool(snapshot, "workspaceWrap", true),
+            workspace_edge_drag_switch: setting_bool(snapshot, "workspaceEdgeDragSwitch", true),
             hot_corners: hot_corners_from_snapshot(snapshot),
             pointer: PointerControls::from_snapshot(snapshot),
         }
@@ -54,6 +57,7 @@ impl Aids {
             sticky_keys: settings.sticky_keys,
             shake_to_locate: settings.shake_to_locate,
             workspace_wrap: settings.workspace_wrap,
+            workspace_edge_drag_switch: settings.workspace_edge_drag_switch,
             hot_corners: [
                 settings.hot_corner_top_left,
                 settings.hot_corner_top_right,
@@ -80,6 +84,7 @@ impl State {
         self.sticky.set_enabled(aids.sticky_keys);
         self.shake_configure(aids.shake_to_locate);
         self.workspace_wrap = aids.workspace_wrap;
+        self.workspace_edge_drag_switch = aids.workspace_edge_drag_switch;
         self.hot_corners_configure(aids.hot_corners);
         self.pointer_controls = aids.pointer;
     }

@@ -263,6 +263,8 @@ stable_settings! {
     (false, hotCorner, "hotCorner.bottomRight", hot_corner_bottom_right),
     (false, edgeSnap, "edgeSnap.enabled", edge_snap_enabled),
     (false, edgeSnap, "edgeSnap.thresholdPx", edge_snap_threshold_px),
+    (false, taskbar, "workspaceEdgeDragSwitch", workspace_edge_drag_switch),
+    (false, desktop, "showDesktopIcons", show_desktop_icons),
 }
 
 #[must_use]

@@ -193,6 +193,12 @@ const MATRIX: &[(&str, &str, &str)] = &[
         "flamewm-wm-wayland/state/windows.rs",
     ),
     ("shakeToLocate", "WX", "flamewm-wm-wayland/input/aids.rs"),
+    ("showDesktopIcons", "D", "flamewm-desktop/slots.rs"),
+    (
+        "workspaceEdgeDragSwitch",
+        "WX",
+        "flamewm-wm-wayland/input/desktop_edge.rs",
+    ),
     ("showAllProgramsByDefault", "S", "flamewm-shell/start.rs"),
     (
         "showContentWhileDragging",

@@ -563,7 +563,9 @@ impl<C: Connection> Wm<'_, C> {
     /// Outer screen edge under the pointer that has a neighbouring desktop. A row with one
     /// workspace has no destination, so it never arms the dwell.
     fn desktop_edge_neighbour(&self, pointer: RootPoint) -> Option<DragEdge> {
-        if self.workspace_count <= 1 {
+        // `workspaceEdgeDragSwitch` off: the outer edge is an ordinary snap zone, so a drag there
+        // snaps the window instead of crossing desktops.
+        if self.workspace_count <= 1 || !crate::live_settings::workspace_edge_drag_switch() {
             return None;
         }
         drag_edge_neighbour(

@@ -14,6 +14,8 @@ pub(crate) const DEFAULT_ACCENT: &str = flamewm_api::settings::DEFAULT_ACCENT;
 /// Every `toggle-on` id in ui/settings.html must be listed here (checked by a test).
 pub(crate) const ACCENT_NODE_IDS: &[&str] = &[
     "nav-selection-accent",
+    "show-desktop-icons-on",
+    "workspace-edge-drag-on",
     "weather-tint-on",
     "usage-enabled-on",
     "usage-claude-on",
@@ -111,6 +113,18 @@ pub(crate) const ACCENT_NODE_IDS: &[&str] = &[
 ];
 /// Boolean ON/OFF twins: (setting key, ON id, OFF id, default when the key is absent).
 pub(crate) const SETTING_TWINS: &[(&str, &str, &str, bool)] = &[
+    (
+        "showDesktopIcons",
+        "show-desktop-icons-on",
+        "show-desktop-icons-off",
+        true,
+    ),
+    (
+        "workspaceEdgeDragSwitch",
+        "workspace-edge-drag-on",
+        "workspace-edge-drag-off",
+        true,
+    ),
     (
         "pointerNaturalScroll",
         "pointer-natural-on",

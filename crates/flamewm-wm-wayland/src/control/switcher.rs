@@ -738,6 +738,8 @@ impl Service {
             .find(|entry| !entry.below && entry.strut.is_none() && entry.surface.is_mapped());
         let Some(entry) = candidate else {
             // No popup left: a menu that held the keyboard hands it back to the focused window.
+            // Dropping the record here is what a later re-open of the same XID needs: it must read
+            // as a first sight again, so `popup_focus_needed` takes the keyboard for it.
             if self.popup_focus.borrow_mut().take().is_some() {
                 state.return_focus_from_menu();
             }
@@ -752,15 +754,14 @@ impl Service {
             .map(|surface| (entry.surface.clone(), surface));
         let Some((popup, surface)) = top else { return };
         let window = popup.window_id();
-        // Runs every loop turn: the latch (cleared on any X unmap) is what lets a re-opened popup
-        // with the same XID take focus again, while a live popup stays a cheap no-op.
-        let recorded = *self.popup_focus.borrow();
-        if !popup_focus_needed(
-            recorded,
-            window,
-            state.x11_focus_tracked(),
-            state.x11_focus_latch(),
-        ) {
+        // Runs every loop turn: a popup that is still the newest mapped one keeps the keyboard it
+        // was given, and stays a cheap no-op. The X focus latch used to be part of this test, but
+        // any X11 unmap anywhere clears it, so every unrelated unmap re-took the keyboard for the
+        // newest mapped menu. A menu the user had already closed kept its surface mapped, so the
+        // keyboard went back to an invisible menu on every workspace switch and keystrokes stopped
+        // reaching the focused window. The record is dropped when that popup leaves the mapped set
+        // above, which is what makes a re-opened XID a first sight.
+        if !popup_focus_needed(*self.popup_focus.borrow(), window) {
             return;
         }
         *self.popup_focus.borrow_mut() = Some(window);
@@ -768,17 +769,11 @@ impl Service {
     }
 }
 
-/// Whether `focus_new_popup` must move keyboard and X input focus to `popup`. A recorded popup
-/// with a live X latch is skipped; a new XID, or a latch cleared by an unmap, re-asserts focus.
-/// The latch is only checked when the X property connection exists, so a WM without it still
-/// focuses each popup once rather than every turn.
-fn popup_focus_needed(
-    recorded: Option<u32>,
-    popup: u32,
-    x11_tracked: bool,
-    latch: Option<u32>,
-) -> bool {
-    recorded != Some(popup) || (x11_tracked && latch != Some(popup))
+/// Whether `focus_new_popup` must move keyboard and X input focus to `popup`. Only a popup the WM
+/// has not focused yet takes the keyboard. The record is dropped when that popup leaves the mapped
+/// set (`focus_new_popup`), so a re-opened XID is a new sight and is focused again.
+fn popup_focus_needed(recorded: Option<u32>, popup: u32) -> bool {
+    recorded != Some(popup)
 }
 
 #[cfg(test)]
@@ -787,25 +782,18 @@ mod popup_focus_tests {
 
     #[test]
     fn first_sight_of_a_popup_takes_focus() {
-        assert!(popup_focus_needed(None, 0x30, true, None));
-        assert!(popup_focus_needed(Some(0x31), 0x30, true, Some(0x30)));
+        assert!(popup_focus_needed(None, 0x30));
+        assert!(popup_focus_needed(Some(0x31), 0x30));
     }
 
     #[test]
-    fn live_popup_with_latch_is_skipped_each_turn() {
-        assert!(!popup_focus_needed(Some(0x30), 0x30, true, Some(0x30)));
+    fn a_popup_that_already_holds_the_keyboard_is_skipped_each_turn() {
+        assert!(!popup_focus_needed(Some(0x30), 0x30));
     }
 
     #[test]
-    fn reopened_popup_with_same_xid_regains_focus_after_unmap() {
-        // The unmap cleared the latch, so the recorded XID alone must not block the new map.
-        assert!(popup_focus_needed(Some(0x30), 0x30, true, None));
-        assert!(popup_focus_needed(Some(0x30), 0x30, true, Some(0x40)));
-    }
-
-    #[test]
-    fn without_x_tracking_the_recorded_popup_is_not_reasserted_every_turn() {
-        assert!(!popup_focus_needed(Some(0x30), 0x30, false, None));
+    fn another_popup_becoming_newest_takes_the_keyboard() {
+        assert!(popup_focus_needed(Some(0x30), 0x40));
     }
 }
 

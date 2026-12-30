@@ -189,6 +189,7 @@ impl State {
             sticky: flamewm_platform::sticky_keys::StickyKeys::new(aids.sticky_keys),
             pointer_controls: aids.pointer,
             workspace_wrap: aids.workspace_wrap,
+            workspace_edge_drag_switch: aids.workspace_edge_drag_switch,
             shake: crate::input::shake_locate::ShakeState::new(aids.shake_to_locate),
             hot_corner: crate::input::hot_corner::HotCornerState::new(aids.hot_corners),
             overview: crate::overview::OverviewState::default(),

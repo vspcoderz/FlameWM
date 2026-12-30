@@ -45,6 +45,11 @@ impl State {
     /// Samples the activated move grab at the pointer. Returns the arrival point when the desktop
     /// switched under the window; the caller continues the motion from there.
     pub(crate) fn desktop_edge_sample(&mut self) -> Option<Point<f64, Logical>> {
+        // `workspaceEdgeDragSwitch` off: the outer edge keeps its snap behaviour and never crosses.
+        if !self.workspace_edge_drag_switch {
+            self.desktop_edge_disarm();
+            return None;
+        }
         let Some(Grab::Move {
             id,
             activated: true,
@@ -131,7 +136,7 @@ impl State {
         let (fx, fy) = far_edge_arrival(side, (x, y), self.desktop_edge_outputs());
         let area = output_at(fx, fy, self.desktop_edge_outputs())?;
         let (ax, ay) = arrival_point(x, y, area, side, height);
-        if !self.model.switch_workspace(target) {
+        if !self.switch_workspace(target) {
             return None;
         }
         let location = Point::from((f64::from(ax), f64::from(ay)));

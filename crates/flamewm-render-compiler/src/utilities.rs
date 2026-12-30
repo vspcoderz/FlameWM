@@ -777,12 +777,15 @@ mod tests {
     /// shadows row hidden on Wayland, 0957c3bec; the unused style rules removed, 5dae070c7).
     /// Re-pinned 1_001_453 / 0xbb70_632c_8fc3_794b -> 1_001_453 / 0x804c_6558_0a7f_f79b for the
     /// window shadows row shown directly in the Desktop Windows card.
+    /// Re-pinned 1_001_453 / 0xbb70_632c_8fc3_794b -> 1_015_947 / 0xb711_f124_32a6_81bc for the
+    /// Show desktop icons switch on the Desktop page and the Edge switch workspace switch on the
+    /// Workspaces page (plus the row-spacing pass).
     #[test]
     fn settings_document_digest_is_pinned() {
         let page = ui_dir().join("settings.html");
         assert_eq!(
             compiled_page_digest(&page, Some("<img")),
-            (1_001_453, 9_244_875_563_892_471_707)
+            (1_015_947, 13_191_589_921_315_783_100)
         );
     }
 

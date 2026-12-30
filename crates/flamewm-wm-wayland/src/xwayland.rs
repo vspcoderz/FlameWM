@@ -454,11 +454,6 @@ impl Props {
         self.last_focus.set(None);
     }
 
-    /// The X11 window this connection last asked X to focus, if still believed current.
-    fn focus_latch(&self) -> Option<X11Window> {
-        self.last_focus.get()
-    }
-
     /// Reconciles the latch with canonical focus on every restack, including focus changes to a
     /// non-X11 window that never call `set_x11_input_focus` themselves.
     fn reconcile_focus(&self, focused_xid: Option<X11Window>) {
@@ -2241,16 +2236,6 @@ impl State {
         if let Some(props) = self.props.as_ref() {
             props.set_input_focus(window.window_id(), true);
         }
-    }
-
-    /// Whether the property connection exists, so the X focus latch is actually tracked.
-    pub(crate) fn x11_focus_tracked(&self) -> bool {
-        self.props.is_some()
-    }
-
-    /// The X11 window this WM last gave X input focus (`None` when unknown or reverted).
-    pub(crate) fn x11_focus_latch(&self) -> Option<X11Window> {
-        self.props.as_ref().and_then(Props::focus_latch)
     }
 
     /// The one keyboard-focus path for popup grabs and popup focus. Sets the seat keyboard to

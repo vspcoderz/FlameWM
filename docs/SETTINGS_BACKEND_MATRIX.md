@@ -1,6 +1,6 @@
 # Settings backend matrix
 
-The settings UI (`ui/settings.html`) writes 113 setting keys, and three more
+The settings UI (`ui/settings.html`) writes 115 setting keys, and three more
 keys are written by actions (`startAnimation`, `windowOpenAnimation`,
 `windowCloseAnimation`). The source of truth for which backend reads each key is
 `crates/flamewm-platform/src/settings/backend_matrix_tests.rs` (the `MATRIX`

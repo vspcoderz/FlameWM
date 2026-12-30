@@ -1972,6 +1972,36 @@ impl State {
         let Some(pointer) = self.seat.get_pointer() else {
             return;
         };
+        // `Super` plus a wheel step switches workspace instead of scrolling the surface under the
+        // pointer, as `Super+Ctrl+Left/Right` do from the keyboard. Only a real wheel step is taken:
+        // a touchpad's finger or continuous motion keeps scrolling, and without `Super` nothing
+        // changes. The step is consumed, so the client under the pointer never sees it.
+        if source == AxisSource::Wheel
+            && self
+                .seat
+                .get_keyboard()
+                .is_some_and(|keyboard| keyboard.modifier_state().logo)
+        {
+            let vertical = steps_v120[1].or(amounts[1]).unwrap_or(0.0);
+            let horizontal = steps_v120[0].or(amounts[0]).unwrap_or(0.0);
+            let step = if vertical != 0.0 { vertical } else { horizontal };
+            if step != 0.0 {
+                // Away from the user is the workspace before this one, either wheel axis alike.
+                let direction = if step > 0.0 {
+                    flamewm_api::workspace::GridDirection::Left
+                } else {
+                    flamewm_api::workspace::GridDirection::Right
+                };
+                // A wheel is not a key press, so the bare-Super tap stays armed: without this,
+                // releasing Super after the switch would also open the Start menu.
+                self.super_tap = false;
+                if let Some(target) = self.model.workspace_step(direction, self.workspace_wrap) {
+                    self.switch_workspace(target);
+                    self.refocus_holding_grab();
+                }
+                return;
+            }
+        }
         // `pointerScrollSpeed`: one multiplier for every pointer axis, wheel and touchpad alike.
         let scale = f64::from(self.pointer_controls.scroll_speed) / 100.0;
         let frame = STEP_RESIDUAL.with(|residual| {

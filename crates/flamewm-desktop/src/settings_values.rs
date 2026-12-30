@@ -46,6 +46,7 @@ pub(crate) const DESKTOP_CONSUMED_KEYS: &[&str] = &[
     "cpuColor",
     "dateSize",
     "DesktopEntryScalePercent",
+    "showDesktopIcons",
     "fontBold",
     "fontSizeOffset",
     "iconTheme",

@@ -428,6 +428,10 @@ impl<C: Connection> Wm<'_, C> {
                 && let Some(client) = self.active
             {
                 self.move_to_workspace(client, index)?;
+                // Hyprland's `movetoworkspace` follows the window: the desktop switches to the one
+                // the window arrived on and keeps input on it. Moving without following left the
+                // user on the old desktop, where the shortcut looked like it did nothing.
+                self.switch_workspace_focusing(index, Some(client))?;
             }
             return Ok(true);
         }

@@ -31,7 +31,7 @@ pub(super) fn apply_command(state: &mut State, command: Command) {
         }
         Command::LaunchApplication(launch) => state.spawn_application(&launch),
         Command::SwitchWorkspace(index) => {
-            if state.model.switch_workspace(index) {
+            if state.switch_workspace(index) {
                 state.refocus_holding_grab();
             }
         }
@@ -86,7 +86,7 @@ pub(super) fn apply_command(state: &mut State, command: Command) {
             // Both halves move in one turn with nothing rendered between them, so the window and
             // the visible workspace never disagree.
             state.model.move_to_workspace(id, target);
-            state.model.switch_workspace(target);
+            state.switch_workspace(target);
             state.apply_geometry(id);
             state.refocus();
         }

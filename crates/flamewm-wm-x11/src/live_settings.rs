@@ -63,6 +63,16 @@ static STICKY_KEYS: AtomicBool = AtomicBool::new(false);
 const DEFAULT_WORKSPACE_WRAP: bool = true;
 static WORKSPACE_WRAP: AtomicBool = AtomicBool::new(DEFAULT_WORKSPACE_WRAP);
 
+/// `workspaceEdgeDragSwitch`: dragging a window onto an outer screen edge switches desktop.
+const DEFAULT_WORKSPACE_EDGE_DRAG_SWITCH: bool = true;
+static WORKSPACE_EDGE_DRAG_SWITCH: AtomicBool =
+    AtomicBool::new(DEFAULT_WORKSPACE_EDGE_DRAG_SWITCH);
+
+/// Live `workspaceEdgeDragSwitch`: false leaves an outer edge to edge snap.
+pub(crate) fn workspace_edge_drag_switch() -> bool {
+    WORKSPACE_EDGE_DRAG_SWITCH.load(Ordering::Relaxed)
+}
+
 /// Live `stickyKeys` switch read on every key record.
 pub(crate) fn sticky_keys_enabled() -> bool {
     STICKY_KEYS.load(Ordering::Relaxed)
@@ -247,6 +257,14 @@ pub(crate) fn sync(snapshot: &SettingsSnapshot) {
     );
     WORKSPACE_WRAP.store(
         setting_bool(snapshot, "workspaceWrap", DEFAULT_WORKSPACE_WRAP),
+        Ordering::Relaxed,
+    );
+    WORKSPACE_EDGE_DRAG_SWITCH.store(
+        setting_bool(
+            snapshot,
+            "workspaceEdgeDragSwitch",
+            DEFAULT_WORKSPACE_EDGE_DRAG_SWITCH,
+        ),
         Ordering::Relaxed,
     );
     SWITCHER_ALL_WORKSPACES.store(

@@ -147,6 +147,20 @@ impl State {
             .map(smithay::xwayland::X11Surface::title)
     }
 
+    /// Switches the active workspace and asks the shell to close its transients.
+    ///
+    /// A menu that survives the switch (Start, its flyout, the task or desktop menu) is left
+    /// holding the keyboard while the new desktop's windows cover it, so keystrokes stop reaching
+    /// the focused window until an outside click. `TransientDismissRequested` ends them, exactly
+    /// as an outside press does. Returns whether the workspace really changed.
+    pub(crate) fn switch_workspace(&mut self, target: usize) -> bool {
+        if !self.model.switch_workspace(target) {
+            return false;
+        }
+        self.shell_dismiss_pending = true;
+        true
+    }
+
     /// Records a press that the shell must treat as an outside click on its Start surfaces. The
     /// control loop drains the flag into one `TransientDismissRequested` signal; the press itself
     /// is not consumed here.

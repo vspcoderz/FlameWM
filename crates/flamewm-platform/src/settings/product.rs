@@ -413,6 +413,12 @@ pub struct ProductSettings {
     pub edge_snap_enabled: bool,
     /// Edge-snap distance in px; file values are clamped to 4..=64 on load, API values must be in range.
     pub edge_snap_threshold_px: u16,
+    /// `workspaceEdgeDragSwitch`: dragging a window onto an outer screen edge switches desktop
+    /// (`false` leaves the edge to edge snap). Default on, matching KWin's electric borders.
+    pub workspace_edge_drag_switch: bool,
+    /// `showDesktopIcons`: the desktop draws the icons of its folder. Hiding them keeps the
+    /// wallpaper and widgets; the entries stay on disk and return with the switch.
+    pub show_desktop_icons: bool,
     pub hotkeys: BTreeMap<String, String>,
     pub unknown_keys: BTreeMap<String, String>,
 }
@@ -653,6 +659,8 @@ impl Default for ProductSettings {
             hot_corner_bottom_right: HotCornerAction::None,
             edge_snap_enabled: true,
             edge_snap_threshold_px: 16,
+            workspace_edge_drag_switch: true,
+            show_desktop_icons: true,
             hotkeys: BTreeMap::new(),
             unknown_keys: BTreeMap::new(),
         }
